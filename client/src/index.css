@@ -1,0 +1,262 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------------
+   THEME TOKENS (light default)
+--------------------------------*/
+:root,
+[data-theme="light"] {
+  /* text */
+  --text: #000000;
+  --muted: #6b6b6b;
+
+  /* surfaces / borders */
+  --surface: rgba(255,255,255,0.70);
+  --surface-strong: rgba(255,255,255,0.80);
+  --border: #ead2c3;
+  --divider: rgba(0,0,0,.12); /* ✅ added for light */
+
+  /* interactive pills / chips */
+  --pill: #efe6de;
+  --pill-hover: #e7dbd0;
+  --chip: #f7efe8;
+
+  /* brand / accents */
+  --accent: #b76e3d;
+  --accent-contrast: #ffffff;
+
+  /* charts / tags */
+  --chart: #6f63c7;
+  --match-bg: #e9e2fb;
+  --match-text: #3f3a7e;
+
+  /* Ombre (light) */
+  --ombre-top: #fdfcfb;
+  --ombre-mid: #e2d1c3;
+  --ombre-bot: #fdfcfb;
+  --ombre-overlay-1: radial-gradient(circle at top, rgba(255,255,255,.45) 0%, transparent 70%);
+  --ombre-overlay-2: radial-gradient(60% 40% at 50% -10%, rgba(0,0,0,0) 0%, transparent 60%);
+}
+
+/* Dark overrides (apply wherever data-theme="dark" appears) */
+[data-theme="dark"] {
+  --text: #e6edf3;
+  --muted: #92a1b3;
+
+  --surface: rgba(255,255,255,0.06);
+  --surface-strong: rgba(255,255,255,0.08);
+  --border: #334155;
+  --divider: rgba(255,255,255,.18);
+
+  --pill: #1b2636;
+  --pill-hover: #223145;
+  --chip: #0e1624;
+
+  --accent: #f0a15a;
+  --accent-contrast: #0b1220;
+
+  --chart: #a98cff;
+  --match-bg: #2a3550;
+  --match-text: #cfd3ff;
+
+  --ombre-top: #0b1220;
+  --ombre-mid: #0a1628;
+  --ombre-bot: #0b1220;
+}
+
+/* ---- App base ---- */
+@layer base {
+  html, body, #root { height: 100%; }
+  body { color: var(--text); }
+}
+
+/* ---- App-specific utilities & components ---- */
+@layer components {
+
+
+  /* ---- OTP page tweaks ---- */
+.otp-card{
+  @apply rounded-2xl border shadow-xl;
+  background: var(--surface-strong);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 24px 64px rgba(0,0,0,.28), 0 8px 20px rgba(0,0,0,.14);
+}
+/* darker, more opaque in dark theme for readability */
+[data-theme="dark"] .otp-card{
+  background: rgba(14, 22, 36, 0.92);          /* <- stronger than surface-strong */
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 36px 80px rgba(0,0,0,.45), 0 10px 28px rgba(0,0,0,.28);
+}
+
+/* OTP input: larger, tabular numbers, centered */
+.otp-input{
+  @apply w-full h-12 text-center rounded-2xl border outline-none;
+  background: var(--surface-strong) !important; /* a touch more filled than normal inputs */
+  color: var(--text) !important;
+  border-color: var(--border);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .35em;
+  caret-color: var(--text);
+  backdrop-filter: saturate(160%) blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.otp-input::placeholder{ color: var(--muted); letter-spacing: normal; opacity:.9; }
+.otp-input:focus{
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--accent) 40%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+}
+
+/* Accent-y primary for the verify button so it doesn't look disabled in dark */
+.btn-accent{
+  @apply w-full h-12 rounded-2xl font-semibold border;
+  color: var(--accent-contrast);
+  background: color-mix(in oklab, var(--accent) 92%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 65%, transparent);
+}
+.btn-accent:hover{
+  background: color-mix(in oklab, var(--accent) 100%, white 6%);
+}
+.btn-accent:disabled{
+  opacity:.55; cursor:not-allowed;
+}
+
+  /* Ombre page background helper */
+  .ombre-root{
+    position:relative; min-height:100%;
+    background: linear-gradient(to bottom,var(--ombre-top),var(--ombre-mid),var(--ombre-bot));
+  }
+
+  /* Glass card (blended with background) */
+  .glass-blend{
+    @apply rounded-[28px] backdrop-blur-2xl border;
+    position:relative;
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--surface-strong) 35%, transparent) 0%,
+        color-mix(in oklab, var(--surface) 48%, transparent) 100%
+      );
+    border-color: color-mix(in oklab, var(--border) 55%, transparent);
+    box-shadow:
+      0 30px 80px rgba(0,0,0,.10),
+      0 8px 24px rgba(0,0,0,.06),
+      inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .glass-blend::after{
+    content:""; position:absolute; inset:-36px -36px -22px -36px;
+    pointer-events:none; z-index:-1;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.28), transparent 70%),
+      radial-gradient(90% 70% at 50% 120%, rgba(0,0,0,.06), transparent 60%);
+    filter: blur(12px);
+  }
+  [data-theme="dark"] .glass-blend::after{
+    background:
+      radial-gradient(110% 70% at 50% -10%, rgba(255,255,255,.10), transparent 70%),
+      radial-gradient(90% 70% at 50% 120%, rgba(0,0,0,.25), transparent 60%);
+    filter: blur(10px);
+  }
+
+  /* Buttons */
+  .btn-soft{
+    @apply w-full h-12 rounded-2xl font-semibold border backdrop-blur-2xl
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    background: var(--surface-strong);
+    color: var(--text);
+    border-color: var(--border);
+    box-shadow: inset 0 -1px 0 rgba(0,0,0,.05);
+  }
+  .btn-soft:hover{ background: color-mix(in oklab, var(--surface-strong) 90%, white 10%); }
+
+  .pill-toggle{
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm border;
+    background: var(--pill); border-color: var(--border); color: var(--text);
+  }
+
+
+  /* Solid, less-transparent card (great for modals/sheets) */
+.card{
+  @apply rounded-2xl border shadow-xl;
+  background: var(--surface-strong);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 24px 64px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.18);
+}
+/* In dark, make it extra opaque for readability */
+[data-theme="dark"] .card{
+  background: rgba(17,23,37,0.92);
+  border-color: rgba(255,255,255,.14);
+}
+
+
+
+  /* Inputs & text helpers */
+  .input-underline{
+    @apply w-full h-12 bg-transparent outline-none border-0 border-b;
+    border-bottom-color: var(--divider); color: var(--text);
+  }
+  .input-underline:focus{ border-bottom-color: var(--border); }
+  .input-underline::placeholder{ color: var(--muted); opacity:.9; }
+
+  .text-ink{ color: var(--text); }
+  .text-ink-muted{ color: var(--muted); }
+  .label-ink{ @apply text-sm font-medium; color: color-mix(in oklab, var(--text) 80%, transparent); }
+
+  .bd{ @apply border; border-color: var(--border); }
+  .bg-surface{ background: var(--surface); }
+
+  /* === Header search (icon + input side-by-side) === */
+.search-shell{
+  display:flex; align-items:center; height:44px; width:100%;
+  border-radius:9999px;
+  background: var(--surface);
+  border:1px solid var(--border);
+  backdrop-filter: saturate(160%) blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.search-shell:focus-within{
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--accent) 40%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.search-shell .search-input{
+  flex:1; height:100%;
+  border:0; outline:0;
+  background: transparent;
+  color: var(--text);
+  padding-right: .75rem;
+  font: inherit;
+  appearance: none; -webkit-appearance: none;
+}
+.search-shell .search-input::placeholder{ color: var(--muted); opacity:.95; }
+/* hide WebKit search adornments */
+.search-shell .search-input::-webkit-search-decoration,
+.search-shell .search-input::-webkit-search-cancel-button,
+.search-shell .search-input::-webkit-search-results-button,
+.search-shell .search-input::-webkit-search-results-decoration{ display:none; }
+
+/* Glass field for inputs/textarea/select */
+.field{
+  @apply rounded-2xl border p-3 outline-none;
+  background: var(--surface) !important;   /* <-- forces translucent */
+  color: var(--text) !important;
+  border-color: var(--border);
+  backdrop-filter: saturate(160%) blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.field::placeholder{ color: var(--muted); opacity:.95; }
+.field:focus{
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent),
+              inset 0 1px 0 rgba(255,255,255,.08);
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+}
+
+
+
+}
